@@ -23,7 +23,7 @@ export type EditableFields = Pick<Product, 'title' | 'price' | 'stock' | 'descri
 
 const priceFormat = new Intl.NumberFormat('es-ES', {
   style: 'currency',
-  currency: 'EUR',
+  currency: 'USD',
   currencyDisplay: 'narrowSymbol',
 });
 

@@ -2,6 +2,8 @@ import ProductsListClient from '../components/ProductsListClient';
 import { API_URL } from '../lib/products';
 import type { ProductsResponse } from '../lib/products';
 
+export const revalidate = 60;
+
 export default async function CataloguePage() {
   const response = await fetch(`${API_URL}/products?limit=30`);
 

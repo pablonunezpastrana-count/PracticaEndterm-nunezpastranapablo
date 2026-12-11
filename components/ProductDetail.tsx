@@ -2,15 +2,57 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useContext } from 'react';
-import { formatCategory, formatPrice } from '../lib/products';
-import type { Product } from '../lib/products';
+import { useContext, useState } from 'react';
+import { changeProduct, formatCategory, formatPrice } from '../lib/products';
+import type { EditableFields, Product } from '../lib/products';
+import { AuthContext } from './AuthContext';
 import { ProductChangesContext } from './ProductChangesContext';
+import ProductEditForm from './ProductEditForm';
 
 export default function ProductDetail({ initialProduct }: { initialProduct: Product }) {
-  const { changes } = useContext(ProductChangesContext);
+  const { state } = useContext(AuthContext);
+  const { changes, setProductChange } = useContext(ProductChangesContext);
+
+  const [editing, setEditing] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
+
   const change = changes[initialProduct.id];
   const product = change ?? initialProduct;
+
+  function startEditing() {
+    setEditing(true);
+    setSaved(false);
+    setError('');
+  }
+
+  function cancelEditing() {
+    setEditing(false);
+    setError('');
+  }
+
+  async function saveProduct(fields: EditableFields) {
+    if (!state.token) return;
+
+    if (!fields.title || !fields.description) {
+      setError('Escribe un nombre y una descripción.');
+      return;
+    }
+
+    setError('');
+    setLoading(true);
+    try {
+      const updatedProduct = await changeProduct(product.id, state.token, 'PUT', fields);
+      setProductChange(product.id, { ...product, ...updatedProduct });
+      setEditing(false);
+      setSaved(true);
+    } catch {
+      setError('No se ha podido guardar el producto.');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   const backLink = <Link className="back-link" href="/">Volver al catálogo</Link>;
 
@@ -55,6 +97,29 @@ export default function ProductDetail({ initialProduct }: { initialProduct: Prod
           </dl>
         </div>
       </article>
+
+      {state.isAuthenticated && (
+        <section className="panel edit-panel">
+          <h2>Gestionar producto</h2>
+          {saved && <p className="message success" role="status">Cambios guardados en esta visita.</p>}
+          {error && <p className="message error" role="alert">{error}</p>}
+
+          {editing ? (
+            <ProductEditForm
+              product={product}
+              saving={loading}
+              onSave={saveProduct}
+              onCancel={cancelEditing}
+            />
+          ) : (
+            <div className="actions">
+              <button type="button" className="button" disabled={loading} onClick={startEditing}>
+                Editar producto
+              </button>
+            </div>
+          )}
+        </section>
+      )}
     </>
   );
 }

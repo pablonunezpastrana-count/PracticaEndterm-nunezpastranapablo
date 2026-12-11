@@ -34,3 +34,23 @@ export function formatPrice(price: number) {
 export function formatCategory(category: string) {
   return category.replaceAll('-', ' ');
 }
+
+export async function changeProduct(id: number, token: string, method: 'PUT' | 'DELETE', fields?: EditableFields) {
+  const headers = new Headers({ Authorization: `Bearer ${token}` });
+
+  if (fields) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  const response = await fetch(`${API_URL}/products/${id}`, {
+    method,
+    headers,
+    body: fields ? JSON.stringify(fields) : undefined,
+  });
+
+  if (!response.ok) {
+    throw new Error('No se pudo cambiar el producto.');
+  }
+
+  return (await response.json()) as Product;
+}

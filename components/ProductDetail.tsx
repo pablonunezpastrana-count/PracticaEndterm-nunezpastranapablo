@@ -1,10 +1,27 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
+import { useContext } from 'react';
 import { formatCategory, formatPrice } from '../lib/products';
 import type { Product } from '../lib/products';
+import { ProductChangesContext } from './ProductChangesContext';
 
-export default function ProductDetail({ initialProduct: product }: { initialProduct: Product }) {
+export default function ProductDetail({ initialProduct }: { initialProduct: Product }) {
+  const { changes } = useContext(ProductChangesContext);
+  const change = changes[initialProduct.id];
+  const product = change ?? initialProduct;
+
   const backLink = <Link className="back-link" href="/">Volver al catálogo</Link>;
+
+  if (change === null) {
+    return (
+      <>
+        {backLink}
+        <h1>Producto eliminado</h1>
+      </>
+    );
+  }
 
   return (
     <>

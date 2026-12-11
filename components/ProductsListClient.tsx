@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { API_URL } from '../lib/products';
 import type { Product, ProductsResponse } from '../lib/products';
 import ProductCard from './ProductCard';
+import { ProductChangesContext } from './ProductChangesContext';
 import ProductFilters from './ProductFilters';
 import type { Filters } from './ProductFilters';
 
@@ -16,6 +17,8 @@ export default function ProductsListClient({ initialProducts }: { initialProduct
   const [filtersChanged, setFiltersChanged] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const { changes } = useContext(ProductChangesContext);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -72,7 +75,11 @@ export default function ProductsListClient({ initialProducts }: { initialProduct
     const maxPrice = filters.maxPrice === '' ? Infinity : Number(filters.maxPrice);
     const matches: Product[] = [];
 
-    for (const product of products) {
+    for (const original of products) {
+      const change = changes[original.id];
+      if (change === null) continue;
+
+      const product = change ?? original;
       if (filters.category && product.category !== filters.category) continue;
       if (product.price < minPrice || product.price > maxPrice) continue;
       if (!product.title.toLowerCase().includes(search)) continue;
@@ -81,7 +88,7 @@ export default function ProductsListClient({ initialProducts }: { initialProduct
     }
 
     return matches;
-  }, [products, filters]);
+  }, [products, filters, changes]);
 
   function applyFilters(nextFilters: Filters) {
     setFilters(nextFilters);

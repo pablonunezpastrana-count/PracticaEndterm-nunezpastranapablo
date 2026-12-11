@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '../components/AuthContext';
 import Header from '../components/Header';
+import { ProductChangesProvider } from '../components/ProductChangesContext';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -15,7 +16,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <AuthProvider>
           <Header />
-          <main className="container">{children}</main>
+          <ProductChangesProvider>
+            <main className="container">{children}</main>
+          </ProductChangesProvider>
         </AuthProvider>
       </body>
     </html>

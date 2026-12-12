@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useContext, useState } from 'react';
 import { changeProduct, formatCategory, formatPrice } from '../lib/products';
 import type { EditableFields, Product } from '../lib/products';
@@ -12,6 +13,7 @@ import ProductEditForm from './ProductEditForm';
 export default function ProductDetail({ initialProduct }: { initialProduct: Product }) {
   const { state } = useContext(AuthContext);
   const { changes, setProductChange } = useContext(ProductChangesContext);
+  const router = useRouter();
 
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -49,6 +51,23 @@ export default function ProductDetail({ initialProduct }: { initialProduct: Prod
       setSaved(true);
     } catch {
       setError('No se ha podido guardar el producto.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function deleteProduct() {
+    if (!state.token || !window.confirm(`¿Eliminar ${product.title}?`)) return;
+
+    setError('');
+    setSaved(false);
+    setLoading(true);
+    try {
+      await changeProduct(product.id, state.token, 'DELETE');
+      setProductChange(product.id, null);
+      router.replace('/');
+    } catch {
+      setError('No se ha podido eliminar el producto.');
     } finally {
       setLoading(false);
     }
@@ -115,6 +134,9 @@ export default function ProductDetail({ initialProduct }: { initialProduct: Prod
             <div className="actions">
               <button type="button" className="button" disabled={loading} onClick={startEditing}>
                 Editar producto
+              </button>
+              <button type="button" className="button danger" disabled={loading} onClick={deleteProduct}>
+                {loading ? 'Eliminando…' : 'Eliminar producto'}
               </button>
             </div>
           )}

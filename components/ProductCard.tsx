@@ -5,9 +5,11 @@ import type { Product } from '../lib/products';
 
 type ProductCardProps = {
   product: Product;
+  deletingId: number | null;
+  onDelete?: (product: Product) => void;
 };
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product, deletingId, onDelete }: ProductCardProps) {
   const productUrl = `/products/${product.id}`;
 
   return (
@@ -23,6 +25,16 @@ export default function ProductCard({ product }: ProductCardProps) {
 
         <div className="card-footer">
           <strong>{formatPrice(product.price)}</strong>
+          {onDelete && (
+            <button
+              type="button"
+              className="button danger compact"
+              disabled={deletingId !== null}
+              onClick={() => onDelete(product)}
+            >
+              {deletingId === product.id ? 'Eliminando…' : 'Eliminar'}
+            </button>
+          )}
         </div>
       </div>
     </article>

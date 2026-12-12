@@ -1,8 +1,9 @@
 'use client';
 
 import { useContext, useEffect, useMemo, useState } from 'react';
-import { API_URL } from '../lib/products';
+import { API_URL, changeProduct } from '../lib/products';
 import type { Product, ProductsResponse } from '../lib/products';
+import { AuthContext } from './AuthContext';
 import ProductCard from './ProductCard';
 import { ProductChangesContext } from './ProductChangesContext';
 import ProductFilters from './ProductFilters';
@@ -17,8 +18,11 @@ export default function ProductsListClient({ initialProducts }: { initialProduct
   const [filtersChanged, setFiltersChanged] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [deleteError, setDeleteError] = useState('');
 
-  const { changes } = useContext(ProductChangesContext);
+  const { state } = useContext(AuthContext);
+  const { changes, setProductChange } = useContext(ProductChangesContext);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -97,6 +101,22 @@ export default function ProductsListClient({ initialProducts }: { initialProduct
     setError('');
   }
 
+  async function deleteFromList(product: Product) {
+    if (!state.token || !window.confirm(`¿Eliminar ${product.title}?`)) return;
+
+    setDeletingId(product.id);
+    setDeleteError('');
+
+    try {
+      await changeProduct(product.id, state.token, 'DELETE');
+      setProductChange(product.id, null);
+    } catch {
+      setDeleteError('No se ha podido eliminar el producto.');
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   const count = filteredProducts.length;
   const productLabel = count === 1 ? 'producto' : 'productos';
   const resultsText = loading ? 'Actualizando productos…' : `${count} ${productLabel}`;
@@ -114,6 +134,7 @@ export default function ProductsListClient({ initialProducts }: { initialProduct
       {error && (
         <p className="message error" role="alert">{error} Puedes volver a aplicar los filtros.</p>
       )}
+      {deleteError && <p className="message error" role="alert">{deleteError}</p>}
       {!loading && count === 0 && <p>No hay productos que coincidan con los filtros.</p>}
 
       <div className="product-grid" aria-busy={loading}>
@@ -121,6 +142,8 @@ export default function ProductsListClient({ initialProducts }: { initialProduct
           <ProductCard
             key={product.id}
             product={product}
+            deletingId={deletingId}
+            onDelete={state.isAuthenticated ? deleteFromList : undefined}
           />
         ))}
       </div>

@@ -226,6 +226,100 @@ textarea {
   margin-top: auto;
 }
 
+.login-panel, .edit-panel {
+  padding: 1.4rem;
+}
+
+.login-panel {
+  width: min(100%, 420px);
+  margin: 1rem auto 0;
+}
+
+.form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.form > .button {
+  justify-self: start;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.demo-account {
+  margin: 1.1rem 0 0;
+  color: #51616c;
+  font-size: 0.9rem;
+}
+
+.message {
+  border-radius: 6px;
+  padding: 0.65rem 0.8rem;
+}
+
+.error {
+  background: #fff2f0;
+  color: #9d2d25;
+}
+
+.success {
+  background: #edf6f4;
+  color: #12625b;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.35rem;
+}
+
+.detail-photo {
+  border-radius: 8px;
+}
+
+.detail-photo img {
+  height: min(44vw, 320px);
+}
+
+.detail-price {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.product-data {
+  display: flex;
+  gap: 2rem;
+  margin: 1rem 0 0;
+}
+
+.product-data dt {
+  color: #51616c;
+}
+
+.product-data dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.edit-panel {
+  margin-top: 1rem;
+}
+
+.edit-panel .form {
+  max-width: 560px;
+}
+
 @media (max-width: 760px) {
   .filters {
     grid-template-columns: 1fr 1fr;
@@ -235,6 +329,9 @@ textarea {
     justify-self: start;
   }
 
+  .detail {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 420px) {

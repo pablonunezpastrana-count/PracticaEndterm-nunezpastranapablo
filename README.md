@@ -1,3 +1,10 @@
+**Nombre y apellidos del alumno:** Pablo Núñez Pastrana.
+
+**Enlace al video:**  https://youtu.be/K6EhVSn1_dU
+
+**Enlace Repositorio:** https://github.com/pablonunezpastrana-count/PracticaEndterm-nunezpastranapablo
+
+**URL aplicación desplegada:** 
 # MarketLens
 
 MarketLens es una práctica de segundo de DAW hecha con Next.js. Permite buscar productos de DummyJSON, filtrarlos por categoría o precio y consultar su ficha. Con una cuenta de prueba también se pueden editar y borrar productos.
